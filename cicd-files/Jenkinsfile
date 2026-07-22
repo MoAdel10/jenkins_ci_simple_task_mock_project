@@ -1,0 +1,44 @@
+pipeline{
+    agent any
+    tools {
+        git 'Default'
+        nodejs 'NODE20'
+    }
+    stages{
+       stage("getting code from github"){
+           steps{
+               git branch:'main', url:'https://github.com/MoAdel10/jenkins_ci_simple_task_mock_project.git'
+           }
+       }
+       stage("Installing Dependencies"){
+           steps{
+               sh 'npm ci'
+           }
+           
+       }
+       stage("running audit"){
+            steps{
+                sh 'npm audit --audit-level=high || true'
+            }
+       }
+
+       stage("running tests"){
+            steps{
+                sh 'npm run test'
+            }
+       }
+
+       stage("archiving"){
+            steps{
+               
+                sh "zip -r node_app_${env.BUILD_NUMBER}.zip . -x 'node_modules/*' '*.zip'"
+            }
+       }
+
+    }
+    post{
+        success{
+            archiveArtifacts artifacts: '**/*.zip', fingerprint: true
+        }
+    }
+}
